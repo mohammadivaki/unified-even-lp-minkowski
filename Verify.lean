@@ -143,17 +143,54 @@ private def proofPaths : List (Name × List Name) :=
     `UnifiedFlow.WeakMeasure.soliton, `RadiiFlow.Entropy.soliton_unique,
     `UnifiedFlow.WeakRescale.transfer, `UnifiedFlow.Hausdorff.c1_of_hausdorff,
     `UnifiedFlow.WeakRescale.radial_convergence, `UnifiedFlow.WeakRescale.radial_C1]
+  let image := [
+    `UnifiedFlow.start, `UnifiedFlow.start_motion, `UnifiedFlow.support_bounds,
+    `UnifiedFlow.Image.initial_centered, `UnifiedFlow.centered_preserved,
+    `UnifiedFlow.WeakCluster.select, `UnifiedFlow.normalized_bounds,
+    `UnifiedFlow.Image.identify, `UnifiedFlow.Image.section_8_1,
+    `UnifiedFlow.Image.family, `UnifiedFlow.Image.exists_image,
+    `UnifiedFlow.Image.exists_body, `UnifiedFlow.Image.minkowski_existence,
+    `UnifiedFlow.Image.IsImage.reversed, `UnifiedFlow.Image.IsImage.compare,
+    `UnifiedFlow.Image.IsImage.fixed_of_mix, `UnifiedFlow.Image.IsImage.fixed_of_volume,
+    `UnifiedFlow.Image.translate_of_eq, `UnifiedFlow.Image.center_translate,
+    `UnifiedFlow.Image.unique, `UnifiedFlow.Image.precompact, `UnifiedFlow.Image.theorem_7_6,
+    `UnifiedFlow.Image.variation, `UnifiedFlow.Image.image_deriv,
+    `UnifiedFlow.Image.Family.lemma_5_2, `UnifiedFlow.Image.Family.lemma_5_3,
+    `UnifiedFlow.Image.eq_5_1, `UnifiedFlow.Image.eq_7_1, `UnifiedFlow.Image.lemma_7_8,
+    `UnifiedFlow.Image.Family.first_fixed, `UnifiedFlow.Image.Family.identities,
+    `UnifiedFlow.Image.eq_8_1, `UnifiedFlow.Image.eq_8_2, `UnifiedFlow.Image.rescaled_fixed,
+    `UnifiedFlow.WeakRegularity.regular, `UnifiedFlow.WeakRegularity.mongeAmpere_weighted,
+    `UnifiedFlow.WeakMeasure.soliton, `UnifiedFlow.Hausdorff.c1_of_hausdorff,
+    `UnifiedFlow.WeakRescale.radial_C1]
+  let whole := [
+    `UnifiedFlow.Image.section_4_1_c1, `UnifiedFlow.WeakCluster.convergence_of_identification,
+    `RadiiFlow.Entropy.soliton_unique, `UnifiedFlow.WeakRescale.transfer,
+    `UnifiedFlow.WeakRescale.radial_convergence] ++ image
   let upgrade := [`UnifiedFlow.Solution.upgrade, `UnifiedFlow.Path.upgrade,
     `UnifiedFlow.global_bounds, `UnifiedFlow.Started.density_upper,
     `UnifiedFlow.smooth_limit, `UnifiedFlow.Path.limit]
-  [(`UnifiedFlow.theorem_1_c1, [`UnifiedFlow.parity] ++ geometric),
+  [(`UnifiedFlow.Image.lemma_7_7, [`UnifiedFlow.Image.log_moment_eq, `UnifiedFlow.Started.growth_lower,
+      `UnifiedFlow.WeakRescale.end_time]),
+   (`UnifiedFlow.Image.physical_7_1, [`UnifiedFlow.Image.derivative_log_moment,
+      `UnifiedFlow.Image.Family.derivative, `UnifiedFlow.Image.eq_5_1]),
+   (`UnifiedFlow.Image.section_8_1_c1, [`UnifiedFlow.Image.from_physical_times] ++ image),
+   (`UnifiedFlow.Image.theorem_A1_c1, [`UnifiedFlow.Image.planar_constant,
+      `UnifiedFlow.Rigidity.BCD.bcd_ball_uniqueness_unit_two, `UnifiedFlow.WeakCluster.convergence_of_unique,
+      `UnifiedFlow.WeakRescale.transfer] ++ image),
+   (`UnifiedFlow.Image.theorem_A2_subsequence, [`UnifiedFlow.Image.section_8_1_c1] ++ image),
+   (`UnifiedFlow.Image.theorem_A3_subsequence, [`UnifiedFlow.Image.section_8_1_c1] ++ image),
+   (`UnifiedFlow.Image.theorem_1_c1, [`UnifiedFlow.parity] ++ whole),
+   (`UnifiedFlow.Image.theorem_3_c1, [`RadiiFlow.Entropy.constant_soliton] ++ whole),
+   (`UnifiedFlow.Image.theorem_1_smooth, [`UnifiedFlow.Image.theorem_1_c1] ++ upgrade),
+   (`UnifiedFlow.Image.theorem_3_smooth, [`UnifiedFlow.Image.theorem_3_c1] ++ upgrade),
+   (`UnifiedFlow.theorem_1_c1, [`UnifiedFlow.parity] ++ geometric),
    (`UnifiedFlow.theorem_3_c1, [`RadiiFlow.Entropy.constant_soliton] ++ geometric),
    (`UnifiedFlow.theorem_1_smooth, [`UnifiedFlow.theorem_1_c1] ++ upgrade),
    (`UnifiedFlow.theorem_3_smooth, [`UnifiedFlow.theorem_3_c1] ++ upgrade),
-   (`UnifiedFlow.theorem_1, [`UnifiedFlow.theorem_1_smooth, `UnifiedFlow.parity, `UnifiedFlow.unique_one,
+   (`UnifiedFlow.theorem_1, [`UnifiedFlow.Image.theorem_1_smooth, `UnifiedFlow.parity, `UnifiedFlow.unique_one,
       `RadiiFlow.Entropy.unique_on_closure] ++ steps),
    (`UnifiedFlow.theorem_2, [`UnifiedFlow.centered_iff] ++ steps),
-   (`UnifiedFlow.theorem_3, [`UnifiedFlow.theorem_3_smooth, `UnifiedFlow.Rigidity.soliton_constant,
+   (`UnifiedFlow.theorem_3, [`UnifiedFlow.Image.theorem_3_smooth, `UnifiedFlow.Rigidity.soliton_constant,
       `UnifiedFlow.Rigidity.soliton_unique] ++ steps),
    (`UnifiedFlow.corollary_4, [`UnifiedFlow.theorem_1, `UnifiedFlow.dilate_limit,
       `UnifiedFlow.lambda_eq, `UnifiedFlow.soliton_integral]),
@@ -173,7 +210,18 @@ run_cmd do
     let some thm := env.find? result | throwError "Missing result {result}"
     unless thm.isTheorem do throwError "Expected theorem {result}"
     let used := proofTerms env result
-    if result == `UnifiedFlow.theorem_1_c1 || result == `UnifiedFlow.theorem_3_c1 then
+    let viaImage := [`UnifiedFlow.Image.section_8_1_c1, `UnifiedFlow.Image.theorem_1_c1,
+      `UnifiedFlow.Image.theorem_3_c1, `UnifiedFlow.Image.theorem_A1_c1,
+      `UnifiedFlow.Image.theorem_A2_subsequence, `UnifiedFlow.Image.theorem_A3_subsequence].contains result
+    let direct := [`UnifiedFlow.theorem_1_c1, `UnifiedFlow.theorem_3_c1].contains result
+    if viaImage then
+      for step in [`UnifiedFlow.WeakCluster.identify, `UnifiedFlow.WeakEntropy.near_sequence,
+          `UnifiedFlow.WeakEntropy.residual_sq, `UnifiedFlow.WeakEntropy.same_limit,
+          `UnifiedFlow.WeakMeasure.select, `UnifiedFlow.WeakMeasure.identify] do
+        if used.contains step then throwError "Curvature image proof {result} uses {step}"
+    if direct && used.contains `UnifiedFlow.Image.identify then
+      throwError "Direct proof {result} uses curvature image identification"
+    if viaImage || direct then
       for step in [`UnifiedFlow.global_bounds, `UnifiedFlow.Started.density_upper,
           `UnifiedFlow.existence, `UnifiedFlow.Path.section_4_1, `UnifiedFlow.Path.limit_along,
           `UnifiedFlow.Path.upgrade, `UnifiedFlow.Solution.upgrade, `UnifiedFlow.Path.limit,

@@ -97,8 +97,17 @@ theorem select (ha : 0 < a) (hh : ∀ t, 0 ≤ t → ∀ u, supp z t u ∈ Icc a
   rw [smul_smul,inv_mul_cancel₀ (hd _).ne',one_smul]
 
 /-- Uniqueness with the common moment removes the subsequence. -/
-theorem convergence (F : RadiiFlow.Orbit.Evolution hn p g z)
-    (hp : 1 < p) (ha : 0 < a) (hh : ∀ t, 0 ≤ t → ∀ u, supp z t u ∈ Icc a b)
+theorem convergence_of_unique (F : RadiiFlow.Orbit.Evolution hn p g z)
+    (hu : ∀ {f j : Profile n} {d : ℝ},
+      (∃ x : Spherical.Space n, ⇑(Spherical.Space.S n x) = f) →
+      (∃ y : Spherical.Space n, ⇑(Spherical.Space.S n y) = j) →
+      Soliton n p g f d → Soliton n p g j d →
+      moment (dω n) g p f = moment (dω n) g p j → f = j)
+    (ha : 0 < a) (hh : ∀ t, 0 ≤ t → ∀ u, supp z t u ∈ Icc a b)
+    (hid : ∃ c > (0:ℝ), ∀ (w : ℕ → ℝ) (B : ℕ → ConvexBody (Ambient n))
+      (K : ConvexBody (Ambient n)), (∀ i, 0 ≤ w i) → Tendsto w atTop atTop →
+      (∀ i, ∀ u : Sphere n, (B i).innerSupportFun u.val = supp z (w i) u) →
+      Tendsto B atTop (𝓝 K) → Stationary p g c K)
     (hreg : ∀ c > (0:ℝ), ∀ K, Stationary p g c K →
       K.IsSmoothStrictlyConvex ∧ (∀ u : Sphere n, K.gaussCurvature u =
         (c / g u)⁻¹ * K.innerSupportFun u.val ^ (1-p))) :
@@ -111,7 +120,7 @@ theorem convergence (F : RadiiFlow.Orbit.Evolution hn p g z)
   choose B hB' using fun t : ℝ => WeakMeasure.exists_slice F (le_max_left 0 t)
   have hB (t : ℝ) (ht : 0 ≤ t) (u : Sphere n) :
       (B t).innerSupportFun u.val = supp z t u := by rw [hB',max_eq_right ht]
-  obtain ⟨c,hc,h⟩ := identify F ha hh
+  obtain ⟨c,hc,h⟩ := hid
   have sub (w : ℕ → ℝ) (hw₀ : ∀ i, 0 ≤ w i) (hw : Tendsto w atTop atTop) :
       ∃ (K : ConvexBody (Ambient n)) (l : ℕ → ℕ), StrictMono l ∧
         Tendsto (fun i => B (w (l i))) atTop (𝓝 K) ∧
@@ -139,11 +148,45 @@ theorem convergence (F : RadiiFlow.Orbit.Evolution hn p g z)
     tendsto_atTop_mono (fun _ => le_max_right _ _) hw
   obtain ⟨L,l,ml,hL,_,_,hx',he',hm',_⟩ :=
     sub _ (fun i => le_max_left 0 (w i)) hw'
-  have heq := Entropy.soliton_unique hn le_rfl hp F.contφ F.posφ hx hx' he he' (hm.trans hm'.symm)
+  have heq := hu hx hx' he he' (hm.trans hm'.symm)
   have heq' : K = L := eq_iff_forall_innerSupportFun_sphere_eq.mpr (congrFun heq)
   rw [heq']
   refine ⟨l,hL.congr' ?_⟩
   filter_upwards [(hw.comp ml.tendsto_atTop).eventually (eventually_ge_atTop 0)] with i hi
   exact congrArg B (max_eq_right hi)
+
+/-- For p > 1, use uniqueness at the common weighted moment. -/
+theorem convergence_of_identification (F : RadiiFlow.Orbit.Evolution hn p g z)
+    (hp : 1 < p) (ha : 0 < a) (hh : ∀ t, 0 ≤ t → ∀ u, supp z t u ∈ Icc a b)
+    (hid : ∃ c > (0:ℝ), ∀ (w : ℕ → ℝ) (B : ℕ → ConvexBody (Ambient n))
+      (K : ConvexBody (Ambient n)), (∀ i, 0 ≤ w i) → Tendsto w atTop atTop →
+      (∀ i, ∀ u : Sphere n, (B i).innerSupportFun u.val = supp z (w i) u) →
+      Tendsto B atTop (𝓝 K) → Stationary p g c K)
+    (hreg : ∀ c > (0:ℝ), ∀ K, Stationary p g c K →
+      K.IsSmoothStrictlyConvex ∧ (∀ u : Sphere n, K.gaussCurvature u =
+        (c / g u)⁻¹ * K.innerSupportFun u.val ^ (1-p))) :
+    ∃ (B : ℝ → ConvexBody (Ambient n)) (K : ConvexBody (Ambient n)) (c : ℝ),
+      (∀ t, 0 ≤ t → ∀ u : Sphere n, (B t).innerSupportFun u.val = supp z t u) ∧
+      Tendsto B atTop (𝓝 K) ∧ Stationary p g c K ∧ K.IsSmoothStrictlyConvex ∧
+      Soliton n p g (fun u => K.innerSupportFun u.val) c ∧
+      ((∀ t, 0 ≤ t → Symmetric (supp z t)) →
+        Symmetric (fun u : Sphere n => K.innerSupportFun u.val)) :=
+  convergence_of_unique F
+    (fun hx hy h₁ h₂ hm => Entropy.soliton_unique hn le_rfl hp F.contφ F.posφ hx hy h₁ h₂ hm)
+    ha hh hid hreg
+
+/-- The direct argument, using the entropy estimate and weak convergence. -/
+theorem convergence (F : RadiiFlow.Orbit.Evolution hn p g z)
+    (hp : 1 < p) (ha : 0 < a) (hh : ∀ t, 0 ≤ t → ∀ u, supp z t u ∈ Icc a b)
+    (hreg : ∀ c > (0:ℝ), ∀ K, Stationary p g c K →
+      K.IsSmoothStrictlyConvex ∧ (∀ u : Sphere n, K.gaussCurvature u =
+        (c / g u)⁻¹ * K.innerSupportFun u.val ^ (1-p))) :
+    ∃ (B : ℝ → ConvexBody (Ambient n)) (K : ConvexBody (Ambient n)) (c : ℝ),
+      (∀ t, 0 ≤ t → ∀ u : Sphere n, (B t).innerSupportFun u.val = supp z t u) ∧
+      Tendsto B atTop (𝓝 K) ∧ Stationary p g c K ∧ K.IsSmoothStrictlyConvex ∧
+      Soliton n p g (fun u => K.innerSupportFun u.val) c ∧
+      ((∀ t, 0 ≤ t → Symmetric (supp z t)) →
+        Symmetric (fun u : Sphere n => K.innerSupportFun u.val)) :=
+  convergence_of_identification F hp ha hh (identify F ha hh) hreg
 
 end UnifiedFlow.WeakCluster

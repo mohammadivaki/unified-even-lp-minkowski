@@ -1,6 +1,6 @@
 module
 
-public import UnifiedFlow.Higher
+public import UnifiedFlow.ImageHigher
 
 @[expose] public section
 noncomputable section
@@ -31,7 +31,7 @@ theorem theorem_1 (hn : 2 ≤ n) (hp : -(n:ℝ)-1 < p)
       Symmetric (Embedding.support L) ∧
       (1 ≤ p → FullLimit D X (Embedding.support L)) := by
   rcases lt_or_ge ((n:ℝ)+1) p with hsup|_
-  · obtain ⟨D,X,ν,L,c,G,hX,_,hL,hf,H,hG⟩ := theorem_1_smooth hn hsup hg hφ₀ he hZ h₀ hs
+  · obtain ⟨D,X,ν,L,c,G,hX,_,hL,hf,H,hG⟩ := Image.theorem_1_smooth hn hsup hg hφ₀ he hZ h₀ hs
     exact ⟨D,X,ν,L,c,G,hX,H,hG,hL,fun _ => hf⟩
   obtain ⟨φ,hφ,rfl⟩ := extend_weight hg
   have hn' : 0 < n := by omega
@@ -63,7 +63,7 @@ theorem theorem_3 (hn : 2 ≤ n) (hp : -(n:ℝ)-1 < p) (hp' : p ≠ 1)
     (hm : (∫ u : Sphere n, (1 / Embedding.support Z u ^ (1-p)) • u.val ∂dω n) = 0) :
     ∃ D X ν, Solution p (fun _ => 1) Z D X ν ∧ FullLimit D X 1 := by
   rcases lt_or_ge ((n:ℝ)+1) p with hsup|_
-  · obtain ⟨D,X,ν,_,_,G,_,_,h⟩ := theorem_3_smooth hn hsup hZ h₀ hm
+  · obtain ⟨D,X,ν,_,_,G,_,_,h⟩ := Image.theorem_3_smooth hn hsup hZ h₀ hm
     exact ⟨D,X,ν,G,h⟩
   have hφ : Newton.Smooth (fun _ : Ambient n => (1:ℝ)) := fun _ => contDiffAt_const
   have hc : Centered p (fun _ => 1) (Embedding.support Z) :=

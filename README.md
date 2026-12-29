@@ -12,14 +12,14 @@ Lean 4 (`v4.37.0`) formalization of *A unified flow approach to smooth, even $L_
 - **Authors** · Paul Bryan, Mohammad N. Ivaki and Julian Scheuer
 - **Source** · *Analysis & PDE* **12** (2019), no. 2, 259–280 · [DOI 10.2140/apde.2019.12.259](https://doi.org/10.2140/apde.2019.12.259)
 - **Copyright of the journal article** · © 2019 Mathematical Sciences Publishers.
-- **Adaptation** · The Lean proofs and this guide were prepared with AI assistance. The formalization uses [Christoffel–Minkowski flows](https://github.com/mohammadivaki/christoffel-minkowski-flows/tree/e518bbe000a462e6dac9d06202b9f852d061632e) and [Deforming a hypersurface by principal radii of curvature and support function](https://github.com/mohammadivaki/principal-radii-flow/tree/25ea6b2d6869943f7e200769886fa7480110c152). The proofs of elliptic regularity in §4.1 and of the classification used in Theorem 3 are adapted from [Iterations of curvature images](https://github.com/mohammadivaki/curvature-image-iterations/tree/227beb432bfb0c299e064e6afa2874f45d234097).
+- **Adaptation** · The Lean proofs and this guide were prepared with AI assistance. The formalization uses [Christoffel–Minkowski flows](https://github.com/mohammadivaki/christoffel-minkowski-flows/tree/e518bbe000a462e6dac9d06202b9f852d061632e) and [Deforming a hypersurface by principal radii of curvature and support function](https://github.com/mohammadivaki/principal-radii-flow/tree/25ea6b2d6869943f7e200769886fa7480110c152). The proofs of Minkowski’s existence theorem, elliptic regularity and the classification of solitons are adapted from [Iterations of curvature images](https://github.com/mohammadivaki/curvature-image-iterations/tree/227beb432bfb0c299e064e6afa2874f45d234097).
 - **Formalization license** · The project has no repository-wide license. The PaperLib and TauCeti sources for [rigidity](UnifiedFlow/Vendor/README.md) and [elliptic regularity](Vendor/README.md) retain their own copyright and license notices.
 
 ## Architecture
 
 Let $n\ge 2$ and $p>-n-1$. The initial hypersurface is smooth, closed and strictly convex, and encloses the origin. The function $\varphi$ is smooth and positive on $\mathbb{S}^n$. In each theorem the solution of (1-1) is unique on its maximal time interval. We normalize the enclosed volume to that of the unit ball. In Theorems 1 and 3, the article proves $C^1$ convergence for $p>n+1$ and smooth convergence for $p\le n+1$.
 
-For $p>n+1$ we first prove [$C^1$ convergence](UnifiedFlow/FirstOrder.lean) and then [smooth convergence to the same limit](UnifiedFlow/Higher.lean). [Smooth convergence](UnifiedFlow/Convergence.lean) means uniform convergence of the support functions and inverse Gauss maps with all their derivatives.
+For $p>n+1$ we first prove [$C^1$ convergence](UnifiedFlow/ImageFirstOrder.lean) by the curvature image argument of [Ivaki (2016), §8.1](https://doi.org/10.1016/j.jfa.2016.07.003). We then prove [smooth convergence to the same limit](UnifiedFlow/ImageHigher.lean). A [second proof](UnifiedFlow/FirstOrder.lean) of $C^1$ convergence uses continuous test functions. [Smooth convergence](UnifiedFlow/Convergence.lean) means uniform convergence of the support functions and inverse Gauss maps with all their derivatives.
 
 - [**Theorem 1**](UnifiedFlow/Main.lean) · If $K_0$ is origin-symmetric and $\varphi$ is even, a subsequence of the normalized hypersurfaces converges to a smooth, strictly convex, origin-symmetric solution of (1-3). For $p\ge 1$ the whole family converges.
 - [**Theorem 2**](UnifiedFlow/Main.lean) · For $-n-1<p\le -n$, the moment condition on p. 260 gives subsequential convergence to a smooth, strictly convex solution of (1-3) without either symmetry assumption. Every convex body with nonempty interior admits such a [translation](UnifiedFlow/MomentTranslation.lean).
@@ -37,9 +37,13 @@ For $p>n+1$ we first prove [$C^1$ convergence](UnifiedFlow/FirstOrder.lean) and 
 - **§2.** [Lemma 5](UnifiedFlow/CurvatureMaterial.lean) gives the evolution of the normal and the Weingarten map. The [change of parametrization](UnifiedFlow/CurvatureTransport.lean) accounts for the first derivatives in the evolution equation.
 - **§3.1.** [Lemma 6](UnifiedFlow/Lemma6.lean) uses the reciprocal of the auxiliary function on p. 264. [Lemma 7](UnifiedFlow/Lemma7.lean) uses the [polar evolution](UnifiedFlow/Polar.lean), the [claim on p. 266](UnifiedFlow/Lemma7Claim.lean) and the [curvature identity for polar bodies](UnifiedFlow/Lemma7Transfer.lean). The [comparison](UnifiedFlow/Lemma7Comparison.lean) applies the scalar argument at a spatial maximum.
 - **§3.2.** [Lemma 8](UnifiedFlow/Curvature.lean) for [the original flow](UnifiedFlow/Original.lean) uses [the squared norm of the Weingarten map](UnifiedFlow/GRWTest.lean) and the [estimates of Guan, Ren and Wang](UnifiedFlow/GRW.lean). [Proposition 9](UnifiedFlow/Maximal.lean) uses [comparison with balls](UnifiedFlow/Balls.lean) and continuation if the support function stays bounded.
-- **§4.1.** For $p>n+1$, [the bounds (4-1)](UnifiedFlow/BoundsVolume.lean) and [Blaschke selection](UnifiedFlow/WeakCluster.lean) give a Hausdorff limit for a subsequence of the bodies of volume $V(B)$. We denote its dilation with fixed weighted $p$-moment by $K$. To prove the [weak equation](UnifiedFlow/WeakMeasure.lean) $\varphi h_K^{1-p}f_K=c$ from Ivaki (2016), §8.1, we use the [entropy estimate](UnifiedFlow/WeakEntropy.lean) with continuous test functions. The [Monge–Ampère equation in gnomonic coordinates](UnifiedFlow/WeakRegularity.lean) gives smoothness and strict convexity of $K$, as in Chou and Wang (2006), Proposition 1.2. Uniqueness gives convergence of the whole family. Returning to the [volume normalization](UnifiedFlow/WeakRescale.lean), we obtain $C^1$ convergence of the [support functions](UnifiedFlow/HausdorffC1.lean) and [radial parametrizations](UnifiedFlow/WeakRescaleRadial.lean) from Hausdorff convergence, as in Andrews (1997), Lemma 13.
+- **§4.1.** For $p>-n-1$ and $p\ne 1$, the [bounds (4-1)](UnifiedFlow/BoundsVolume.lean) and [Blaschke selection](UnifiedFlow/WeakCluster.lean) give a Hausdorff limit along a subsequence. The limit satisfies $\varphi h_K^{1-p}f_K=c$.
+  - **Curvature images.** In [Ivaki (2016), §8.1](https://doi.org/10.1016/j.jfa.2016.07.003), pp. 2155–2156, the ambient dimension is denoted by $n$. Here it is $n+1$. We choose the [curvature image](UnifiedFlow/ImageBody.lean) $\Lambda K$ with the same centroid as $K$. We use the time variable of the flow with fixed weighted moment. We derive the [first variation in Lemma 5.2](UnifiedFlow/ImageVariation.lean) from the two mixed volume inequalities. The [monotonicity formulas](UnifiedFlow/ImageFamily.lean) give the sequence of [Lemma 7.8](UnifiedFlow/ImageFunctional.lean). We also prove [Lemma 7.7 and (7.1)](UnifiedFlow/ImagePhysical.lean) in the original time variable for $p\ne 0$. By [Theorem 7.6](UnifiedFlow/ImagePassage.lean) and the equality case of Minkowski’s inequality, one limit satisfies $K=\Lambda K$. [Equations (8.1) and (8.2)](UnifiedFlow/ImageSection.lean) give the same conclusion for every limit and determine the [constant after volume normalization](UnifiedFlow/ImageDilation.lean).
+  - **Continuous test functions.** For $p>n+1$ we also give a [direct proof](UnifiedFlow/FirstOrder.lean) using the [entropy estimate](UnifiedFlow/WeakEntropy.lean) and [weak convergence of the area measures](UnifiedFlow/WeakMeasure.lean).
+  - **Regularity and convergence.** The [Monge–Ampère equation in gnomonic coordinates](UnifiedFlow/WeakRegularity.lean) gives smoothness and strict convexity, as in Chou and Wang (2006), Proposition 1.2. As in Andrews (1997), Lemma 13, Hausdorff convergence gives $C^1$ convergence of the [support functions](UnifiedFlow/HausdorffC1.lean) and [radial parametrizations](UnifiedFlow/WeakRescaleRadial.lean). For $p>1$ [uniqueness](UnifiedFlow/ImageFirstOrder.lean) gives convergence of the whole family.
+  - **The planar case of §8.1.** For $\varphi=1$ the [planar classification](UnifiedFlow/ImagePlanar.lean) gives convergence to the [unit disk](UnifiedFlow/ImageDisk.lean) also for $-2<p<1$. For the weighted problems we give the [subsequence argument for Theorems A2 and A3](UnifiedFlow/ImageWeighted.lean).
 - **§4.2.** The [rescaled solutions](UnifiedFlow/ShortSolutions.lean) and the [intermediate value argument](UnifiedFlow/Window.lean) allow us to [apply Lemma 7 at half the time interval](UnifiedFlow/Section4.lean). For [continuation](UnifiedFlow/Restart.lean) and the [curvature estimates](UnifiedFlow/Estimates.lean) we also use an auxiliary scaling that fixes the weighted $p$-moment of the support function, with the logarithmic moment at $p=0$. We recover [the volume normalization](UnifiedFlow/Volume.lean) and [the time change and evolution equation on p. 272](UnifiedFlow/VolumeTime.lean). [Uniqueness](UnifiedFlow/Stationary.lean) and [the classification of Brendle, Choi and Daskalopoulos](UnifiedFlow/Rigidity.lean) give convergence of the whole family in the cases above. For $p\le n+1$ we identify the [Hausdorff limit](UnifiedFlow/Selection.lean) using smooth compactness.
-- **Additional convergence for $p>n+1$.** The [uniform curvature estimates](UnifiedFlow/Estimates.lean) and higher order estimates give smooth compactness. By the $C^1$ convergence already proved, every smooth subsequential limit is the same. Thus the whole family [converges smoothly](UnifiedFlow/Higher.lean).
+- **Additional convergence for $p>n+1$.** The [uniform curvature estimates](UnifiedFlow/Estimates.lean) and higher order estimates give smooth compactness. By the $C^1$ convergence already proved, every smooth subsequential limit is the same. Thus the whole family converges smoothly, whether we start with [curvature images](UnifiedFlow/ImageHigher.lean) or [continuous test functions](UnifiedFlow/Higher.lean).
 - **Appendix.** [Polar geometry](UnifiedFlow/PolarAppendix.lean), [Lemma 11](UnifiedFlow/Polar.lean), [Lemma 12](UnifiedFlow/GRWBalance.lean), [Lemma 13 and Corollary 14](UnifiedFlow/GRW.lean). For the determinant, the diagonal terms give (A-4) with zero remainder. In [(A-5) and (A-6)](UnifiedFlow/GRWGap.lean) this allows the choice $\delta_j=1/2$ throughout.
 
 </details>
@@ -57,9 +61,9 @@ With [elan](https://github.com/leanprover/elan) installed, run the following com
 3. `lake env lean Verify.lean`
 4. `lake env lean --run Replay.lean`
 
-The [toolchain](lean-toolchain) and [manifest](lake-manifest.json) pin Lean and its dependencies. [Verify.lean](Verify.lean) checks every project module for incomplete proofs and unexpected axioms. It checks the proof dependencies of Theorems 1–3 and Corollary 4. In particular, it checks that the two $C^1$ proofs are independent of the uniform long-time derivative estimates and that the smooth convergence proofs for $p>n+1$ use the corresponding $C^1$ results. [Replay.lean](Replay.lean) rechecks the project declarations in Lean’s kernel over the external imports.
+The [toolchain](lean-toolchain) and [manifest](lake-manifest.json) pin Lean and its dependencies. [Verify.lean](Verify.lean) checks every project module for incomplete proofs and unexpected axioms. It checks the proof dependencies of Theorems 1–3 and Corollary 4. It verifies that the curvature image proof uses [§8.1](UnifiedFlow/ImageSection.lean) independently of the direct proof. Neither $C^1$ argument uses uniform long-time derivative estimates. The two smooth convergence proofs for $p>n+1$ use their respective $C^1$ results. [Replay.lean](Replay.lean) rechecks the project declarations in Lean’s kernel over the external imports.
 
-The audit checked 16,938 theorems in 578 modules, including the sources in `Vendor`. The only axioms used are `propext`, `Classical.choice` and `Quot.sound`. Kernel replay passed for 19,161 distinct declarations over the imported libraries.
+The audit checked 17,219 theorems in 606 modules, including the sources in `Vendor`. The only axioms used are `propext`, `Classical.choice` and `Quot.sound`. Kernel replay passed for 19,476 distinct declarations over the imported libraries.
 
 <details>
 <summary>Inspect the main results in Lean</summary>
@@ -82,6 +86,17 @@ The audit checked 16,938 theorems in 578 modules, including the sources in `Vend
 `#check proposition_9_maximal`<br>
 `#check Path.section_4_1`<br>
 `#check section_4_1_c1`<br>
+`#check Image.lemma_7_7`<br>
+`#check Image.physical_7_1`<br>
+`#check Image.section_8_1`<br>
+`#check Image.section_8_1_c1`<br>
+`#check Image.theorem_A1_c1`<br>
+`#check Image.theorem_A2_subsequence`<br>
+`#check Image.theorem_A3_subsequence`<br>
+`#check Image.theorem_1_c1`<br>
+`#check Image.theorem_3_c1`<br>
+`#check Image.theorem_1_smooth`<br>
+`#check Image.theorem_3_smooth`<br>
 `#check Path.upgrade`<br>
 `#check Path.volume_normalized_equation`<br>
 `#print axioms theorem_1`<br>
@@ -91,6 +106,10 @@ The audit checked 16,938 theorems in 578 modules, including the sources in `Vend
 `#print axioms theorem_3`<br>
 `#print axioms theorem_3_c1`<br>
 `#print axioms theorem_3_smooth`<br>
+`#print axioms Image.section_8_1`<br>
+`#print axioms Image.section_8_1_c1`<br>
+`#print axioms Image.theorem_1_c1`<br>
+`#print axioms Image.theorem_3_c1`<br>
 `#print axioms corollary_4`
 
 </details>
