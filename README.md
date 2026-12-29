@@ -1,0 +1,83 @@
+# Formalization of `doi:10.2140/apde.2019.12.259`
+
+> **Version formalized** · The [published journal article](https://doi.org/10.2140/apde.2019.12.259) (2019), pp. 259–280. Equation numbers and page references follow this edition.
+
+Lean 4 (`v4.37.0`) formalization of *A unified flow approach to smooth, even $L_p$-Minkowski problems* by Paul Bryan, Mohammad N. Ivaki and Julian Scheuer.
+
+[Architecture](#architecture) · [Source Correspondence](#source-correspondence) · [Formalization Notes](#formalization-notes) · [Build and Verification](#build-and-verification)
+
+## Source & Attribution
+
+- **Title** · *A unified flow approach to smooth, even $L_p$-Minkowski problems*
+- **Authors** · Paul Bryan, Mohammad N. Ivaki and Julian Scheuer
+- **Source** · *Analysis & PDE* **12** (2019), no. 2, 259–280 · [DOI 10.2140/apde.2019.12.259](https://doi.org/10.2140/apde.2019.12.259)
+- **Copyright of the journal article** · © 2019 Mathematical Sciences Publishers.
+- **Adaptation** · The Lean proofs and this guide were prepared with AI assistance. The formalization uses [Christoffel–Minkowski flows](https://github.com/mohammadivaki/christoffel-minkowski-flows/tree/e518bbe000a462e6dac9d06202b9f852d061632e) and [Deforming a hypersurface by principal radii of curvature and support function](https://github.com/mohammadivaki/principal-radii-flow/tree/25ea6b2d6869943f7e200769886fa7480110c152). The proof of the classification used in Theorem 3 is adapted from [Iterations of curvature images](https://github.com/mohammadivaki/curvature-image-iterations/tree/227beb432bfb0c299e064e6afa2874f45d234097).
+- **Formalization license** · The project has no repository-wide license. The [PaperLib and TauCeti sources](UnifiedFlow/Vendor/README.md) retain their own copyright and license notices.
+
+## Architecture
+
+Let $n\ge 2$ and $p>-n-1$. The initial hypersurface is smooth, closed and strictly convex, and encloses the origin. The function $\varphi$ is smooth and positive on $\mathbb{S}^n$. In each theorem the solution of (1-1) is unique on its maximal time interval. We normalize the enclosed volume to that of the unit ball. [Smooth convergence](UnifiedFlow/Convergence.lean) means uniform convergence of the support functions and inverse Gauss maps with all their derivatives.
+
+- [**Theorem 1**](UnifiedFlow/Main.lean) · If $K_0$ is origin-symmetric and $\varphi$ is even, a subsequence of the normalized hypersurfaces converges to a smooth, strictly convex, origin-symmetric solution of (1-3). For $p\ge 1$ the whole family converges.
+- [**Theorem 2**](UnifiedFlow/Main.lean) · For $-n-1<p\le -n$, the moment condition on p. 260 gives subsequential convergence to a smooth, strictly convex solution of (1-3) without either symmetry assumption. Every convex body with nonempty interior admits such a [translation](UnifiedFlow/MomentTranslation.lean).
+- [**Theorem 3**](UnifiedFlow/Main.lean) · For $\varphi=1$ and $p\ne 1$, under the moment condition on p. 261, the normalized hypersurfaces converge to the unit sphere.
+- [**Corollary 4**](UnifiedFlow/Main.lean) · The smooth, even $L_p$-Minkowski problem has a solution. The [dilation on p. 262](UnifiedFlow/Dilation.lean) gives (1-4) for $p\ne n+1$ and (1-5) for $p=n+1$.
+
+## Source Correspondence
+
+[UnifiedFlow.lean](UnifiedFlow.lean) imports the project. The main declarations belong to the namespace `UnifiedFlow`.
+
+<details>
+<summary>Statements and proofs</summary>
+
+- **§1.** [Equations (1-1)–(1-5)](UnifiedFlow/Equations.lean), [preservation of the moment condition](UnifiedFlow/Moment.lean), [symmetry](UnifiedFlow/Symmetry.lean) and [the four main results](UnifiedFlow/Main.lean). We use the sphere to label the initial hypersurface and solve (1-1) in these fixed labels.
+- **§2.** [Lemma 5](UnifiedFlow/CurvatureMaterial.lean) gives the evolution of the normal and the Weingarten map. The [change of parametrization](UnifiedFlow/CurvatureTransport.lean) accounts for the first derivatives in the evolution equation.
+- **§3.1.** [Lemma 6](UnifiedFlow/Lemma6.lean) uses the reciprocal of the auxiliary function on p. 264. [Lemma 7](UnifiedFlow/Lemma7.lean) uses the [polar evolution](UnifiedFlow/Polar.lean), the [claim on p. 266](UnifiedFlow/Lemma7Claim.lean) and the [curvature identity for polar bodies](UnifiedFlow/Lemma7Transfer.lean). The [comparison](UnifiedFlow/Lemma7Comparison.lean) applies the scalar argument at a spatial maximum.
+- **§3.2.** [Lemma 8](UnifiedFlow/Curvature.lean) for [the original flow](UnifiedFlow/Original.lean) uses [the squared norm of the Weingarten map](UnifiedFlow/GRWTest.lean) and the [estimates of Guan, Ren and Wang](UnifiedFlow/GRW.lean). [Proposition 9](UnifiedFlow/Maximal.lean) uses [comparison with balls](UnifiedFlow/Balls.lean) and continuation if the support function stays bounded.
+- **§4.1.** By [estimate (4-1)](UnifiedFlow/BoundsVolume.lean) and [Blaschke selection](UnifiedFlow/Selection.lean), a subsequence converges in the Hausdorff metric. We identify its limit by [entropy dissipation](UnifiedFlow/Stationary.lean) along a [smooth subsequence](UnifiedFlow/Limit.lean) and prove the [geometric implication from Hausdorff convergence](UnifiedFlow/HausdorffC1.lean) to $C^1$ convergence for the original subsequence. Here we use the estimates of §4.2 also for $p>n+1$. This gives smooth convergence in that range and replaces the appeal to Chou and Wang for regularity of the limit.
+- **§4.2.** The [rescaled solutions](UnifiedFlow/ShortSolutions.lean) and the [intermediate value argument](UnifiedFlow/Window.lean) allow us to [apply Lemma 7 at half the time interval](UnifiedFlow/Section4.lean). For [continuation](UnifiedFlow/Restart.lean) and the [curvature estimates](UnifiedFlow/Estimates.lean) we also use an auxiliary scaling that fixes the weighted $p$-moment of the support function, with the logarithmic moment at $p=0$. We recover [the volume normalization](UnifiedFlow/Volume.lean) and [the time change and evolution equation on p. 272](UnifiedFlow/VolumeTime.lean). [Uniqueness](UnifiedFlow/Stationary.lean) and [the classification of Brendle, Choi and Daskalopoulos](UnifiedFlow/Rigidity.lean) give convergence of the whole family in the cases above.
+- **Appendix.** [Polar geometry](UnifiedFlow/PolarAppendix.lean), [Lemma 11](UnifiedFlow/Polar.lean), [Lemma 12](UnifiedFlow/GRWBalance.lean), [Lemma 13 and Corollary 14](UnifiedFlow/GRW.lean). For the determinant, the diagonal terms give (A-4) with zero remainder. In [(A-5) and (A-6)](UnifiedFlow/GRWGap.lean) this allows the choice $\delta_j=1/2$ throughout.
+
+</details>
+
+## Formalization Notes
+
+**Lemma 7, p. 266.** In the proof of the claim, integrating $f'\le -(c_3/2)f^{2+p}$ while $f>x_0$ gives $f(t)\le (c_3(p+1)t/2)^{-1/(p+1)}$. In both displays the factor $t$ belongs in the numerator. At $t_0$ the term $-c_3f^{1+p}$ should read $-c_3f^{2+p}$. The decay rates in (3-6) and (3-8) are unchanged.
+
+## Build and Verification
+
+With [elan](https://github.com/leanprover/elan) installed, run the following commands at the project root.
+
+1. `lake exe cache get`
+2. `lake build UnifiedFlow`
+3. `lake env lean Verify.lean`
+4. `lake env lean --run Replay.lean`
+
+The [toolchain](lean-toolchain) and [manifest](lake-manifest.json) pin Lean and its dependencies. [Verify.lean](Verify.lean) checks every project module for incomplete proofs and unexpected axioms. It also checks which intermediate results occur in the proofs of Theorems 1–3 and Corollary 4. [Replay.lean](Replay.lean) rechecks the project declarations in Lean’s kernel over the external imports.
+
+The audit checked 1,616 theorems across 111 modules. The only axioms used are `propext`, `Classical.choice` and `Quot.sound`. Kernel replay passed for 1,946 distinct declarations over the imported libraries.
+
+<details>
+<summary>Inspect the main results in Lean</summary>
+
+`import UnifiedFlow`<br>
+`open UnifiedFlow`<br>
+`#check theorem_1`<br>
+`#check theorem_2`<br>
+`#check theorem_3`<br>
+`#check corollary_4`<br>
+`#check theorem_2_translation`<br>
+`#check Material.lemma_5`<br>
+`#check lemma_6`<br>
+`#check Polar.lemma_7`<br>
+`#check Path.lemma_8`<br>
+`#check proposition_9_maximal`<br>
+`#check Path.section_4_1`<br>
+`#check Path.volume_normalized_equation`<br>
+`#print axioms theorem_1`<br>
+`#print axioms theorem_2`<br>
+`#print axioms theorem_3`<br>
+`#print axioms corollary_4`
+
+</details>

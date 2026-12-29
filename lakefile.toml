@@ -1,0 +1,27 @@
+name = "unified_even_lp_minkowski"
+version = "0.1.0"
+keywords = ["math"]
+defaultTargets = ["UnifiedFlow"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.0"
+
+[[require]]
+name = "christoffel_minkowski_flows"
+git = "https://github.com/mohammadivaki/christoffel-minkowski-flows.git"
+rev = "e518bbe000a462e6dac9d06202b9f852d061632e"
+
+[[require]]
+name = "principal_radii_flow"
+git = "https://github.com/mohammadivaki/principal-radii-flow.git"
+rev = "25ea6b2d6869943f7e200769886fa7480110c152"
+
+[[lean_lib]]
+name = "UnifiedFlow"
