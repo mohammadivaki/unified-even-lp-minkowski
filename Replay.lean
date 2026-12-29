@@ -7,12 +7,18 @@ Verify.lean checks the axiom dependencies and the compiler-generated implementat
 -/
 open Lean
 
+private def isProjectModule (m : Name) : Bool :=
+  [`UnifiedFlow, `CurvatureImageIterations, `ExtraTauCeti, `ExtraPaperLib].any (·.isPrefixOf m)
+
 def main : IO Unit := do
   initSearchPath (← findSysroot)
   let mut modules := #[`UnifiedFlow]
   for file in ← System.FilePath.walkDir "UnifiedFlow" do
     if file.extension == some "lean" then
       modules := modules.push (String.intercalate "." (file.withExtension "").components).toName
+  for file in ← System.FilePath.walkDir "Vendor" do
+    if file.extension == some "lean" then
+      modules := modules.push (String.intercalate "." (file.withExtension "").components.tail).toName
   let mut external : NameSet := {}
   let mut defs : Std.HashMap Name ConstantInfo := {}
   let mut implementations : Nat := 0
@@ -23,7 +29,7 @@ def main : IO Unit := do
     let parts ← readModuleDataParts #[path, path.withExtension "olean.server", path.withExtension "olean.private"]
     let some (data, _) := parts[2]? | throw <| IO.userError s!"Cannot load {mod}"
     for dep in data.imports do
-      unless (`UnifiedFlow).isPrefixOf dep.module do
+      unless isProjectModule dep.module do
         external := external.insert dep.module
     for ci in data.constants do
       if let .axiomInfo _ := ci then throw <| IO.userError s!"Project axiom {ci.name}"
@@ -37,7 +43,7 @@ def main : IO Unit := do
   let imports := external.toList.toArray.map fun n => ({ module := n } : Import)
   let env ← importModules imports {}
   for mod in env.header.moduleNames do
-    if (`UnifiedFlow).isPrefixOf mod then throw <| IO.userError s!"Circular import {mod}"
+    if isProjectModule mod then throw <| IO.userError s!"Circular import {mod}"
   -- Tactics can generate the same congruence lemma in independent modules.
   for (n, ci) in defs do
     if let some prev := env.find? n then

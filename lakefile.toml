@@ -25,3 +25,18 @@ rev = "25ea6b2d6869943f7e200769886fa7480110c152"
 
 [[lean_lib]]
 name = "UnifiedFlow"
+
+[[lean_lib]]
+name = "ExtraTauCeti"
+srcDir = "Vendor"
+leanOptions = { autoImplicit = true, relaxedAutoImplicit = true }
+
+[[lean_lib]]
+name = "ExtraPaperLib"
+srcDir = "Vendor"
+leanOptions = { maxSynthPendingDepth = 3 }
+
+[[lean_lib]]
+name = "CurvatureImageIterations"
+srcDir = "Vendor"
+leanOptions = { maxSynthPendingDepth = 3 }
