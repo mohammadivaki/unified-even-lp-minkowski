@@ -3,7 +3,7 @@ module
 public import UnifiedFlow.FirstOrder
 public import UnifiedFlow.Dilation
 
-/-! # Higher order convergence for p > n+1
+/-! # Higher order convergence on the sequence of §4.1
 
 We now apply the uniform estimates to the solution of §4.1.
 Every smoothly convergent subsequence has the limit found there.
@@ -55,12 +55,13 @@ theorem Path.result {hn : 0 < n} {z : ℝ → Spherical.Space n} {a r : ℝ → 
 variable {g : Profile n} {c : ℝ} {L : Surface n}
 
 /-- The order on the physical time interval has a cofinal sequence. -/
-private theorem eventually_of_subsequence {P : D → Prop} {s : ℕ → D}
+private theorem eventually_of_subsequence {ι : Type} [LinearOrder ι]
+    {P : ι → Prop} {s : ℕ → ι}
     (hs : Tendsto s atTop atTop)
-    (h : ∀ t : ℕ → D, Tendsto t atTop atTop →
+    (h : ∀ t : ℕ → ι, Tendsto t atTop atTop →
       ∃ l : ℕ → ℕ, ∀ᶠ i in atTop, P (t (l i))) :
     ∀ᶠ t in atTop, P t := by
-  let : Nonempty D := ⟨s 0⟩
+  let : Nonempty ι := ⟨s 0⟩
   by_contra hn
   have hf : ∃ᶠ t in atTop, ¬ P t := not_eventually.mp hn
   choose t ht he using fun i => frequently_atTop.mp hf (s i)
@@ -71,28 +72,31 @@ private theorem eventually_of_subsequence {P : D → Prop} {s : ℕ → D}
 private theorem first_countable (E : Type) [NormedAddCommGroup E] :
     FirstCountableTopology E := inferInstance
 
-/-- Smooth compactness and the limit already obtained in §4.1 give
-convergence in each derivative, including those of the inverse Gauss map. -/
-theorem Path.upgrade {hn : 0 < n} {z : ℝ → Spherical.Space n} {a r : ℝ → ℝ}
+/-- On the times selected in §4.1, every subsequence has a smooth
+subsequence with the same limit. This applies to the whole family
+when the C¹ limit is unique. -/
+theorem Path.upgrade_along {hn : 0 < n} {z : ℝ → Spherical.Space n} {a r : ℝ → ℝ}
     (F : Path hn p φ s Z D X ν z a r)
-    (H : C1Limit p (restrictSphere φ) D X L c) :
-    FullLimit D X (Embedding.support L) := by
-  obtain ⟨w,_,hw,_⟩ := F.sequence strictMono_id
-  have sub (t : ℕ → D) (ht : Tendsto t atTop atTop) :
+    {ι : Type} [LinearOrder ι] {q : ι → D} {w : ℕ → ι} (hw : Tendsto w atTop atTop)
+    (H : Hausdorff.C1 atTop (fun i => extend (Embedding.support (rescale (X (q i).val))))
+      (extend (Embedding.support L))) :
+    UnifiedFlow.SmoothLimit atTop (fun i => Embedding.support (rescale (X (q i).val)))
+      (Embedding.support L) := by
+  have sub (t : ℕ → ι) (ht : Tendsto t atTop atTop) :
       ∃ l : ℕ → ℕ, UnifiedFlow.SmoothLimit atTop
-        (fun i => Embedding.support (rescale (X (t (l i)).val))) (Embedding.support L) := by
+        (fun i => Embedding.support (rescale (X (q (t (l i))).val))) (Embedding.support L) := by
     let A := RadiiFlow.Orbit.Model n hn
     have B := F.solution.estimates.some
     have hk := A.compact_of_bounds B.openSet B.contains B.smooth B.bound
-    have hz (i : ℕ) : z (r (t i).val) ∈ closure (z '' Ici 0) :=
-      subset_closure ⟨_,F.time.maps (t i).prop,rfl⟩
+    have hz (i : ℕ) : z (r (q (t i)).val) ∈ closure (z '' Ici 0) :=
+      subset_closure ⟨_,F.time.maps (q (t i)).prop,rfl⟩
     let : FirstCountableTopology (Spherical.Space n) := first_countable (Spherical.Space n)
     obtain ⟨x,hx,l,ml,hlim⟩ := hk.tendsto_subseq hz
-    have h := F.limit (t:=t ∘ l) hx hlim
+    have h := F.limit (t:=q ∘ t ∘ l) hx hlim
     have he : normalized (Spherical.Space.S n x) = Embedding.support L := by
       ext u
       have h₁ := (Hausdorff.uniform_of_smooth h.1).tendsto_at u.prop
-      have h₂ := (H.converges.1.tendsto_at u.prop).comp (ht.comp ml.tendsto_atTop)
+      have h₂ := (H.1.tendsto_at u.prop).comp (ht.comp ml.tendsto_atTop)
       simpa only [extend_dir] using tendsto_nhds_unique h₁ h₂
     rw [he] at h
     exact ⟨l,h⟩
@@ -112,25 +116,45 @@ theorem Path.upgrade {hn : 0 < n} {z : ℝ → Spherical.Space n} {a r : ℝ →
     obtain ⟨l,hl⟩ := sub t ht
     exact ⟨l,Metric.tendstoUniformlyOn_iff.mp (hl.2 m) ε hε⟩
 
-/-- Apply the uniform estimates to the same maximal motion. -/
-theorem Solution.upgrade (G : Solution p g Z D X ν) (H : C1Limit p g D X L c)
-    (hn : 0 < n) (hp : (n:ℝ)+1 < p)
+/-- Smooth convergence of the whole family to the limit of §4.1. -/
+theorem Path.upgrade {hn : 0 < n} {z : ℝ → Spherical.Space n} {a r : ℝ → ℝ}
+    (F : Path hn p φ s Z D X ν z a r)
+    (H : C1Limit p (restrictSphere φ) D X L c) :
+    FullLimit D X (Embedding.support L) := by
+  obtain ⟨w,_,hw,_⟩ := F.sequence strictMono_id
+  exact F.upgrade_along (q:=id) (L:=L) hw H.converges
+
+/-- Apply the estimates of §4.2 to the maximal motion of §4.1.
+By maximality the time intervals agree even for a finite lifetime.
+By uniqueness the embeddings agree on this interval. -/
+theorem Solution.estimates (G : Solution p g Z D X ν)
+    (hn : 0 < n) (hp : -(n:ℝ)-1 < p)
+    (hg : ChristoffelMinkowski.Paper.Smooth g) (hφ₀ : ∀ u, 0 < g u)
+    (hZ : InitialHypersurface Z) (h₀ : ∀ u, 0 < Embedding.support Z u)
+    (had : Admissible p g (Embedding.support Z)) :
+    ∃ φ s z a r, restrictSphere φ = g ∧ Path hn p φ s Z D X ν z a r := by
+  obtain ⟨φ,hφ,rfl⟩ := extend_weight hg
+  obtain ⟨E,Y,μ,s,z,a,r,_,F⟩ := existence hn hp hφ hφ₀ hZ h₀ had
+  have he : E = D := Set.Subset.antisymm
+    (G.maximal.unique F.flow.domain F.flow.initial F.flow.flow).1
+    (F.flow.unique G.maximal.domain G.maximal.initial G.maximal.flow).1
+  subst E
+  obtain ⟨_,hxy,_⟩ := G.maximal.unique F.flow.domain F.flow.initial F.flow.flow
+  refine ⟨φ,s,z,a,r,rfl,G.maximal,F.solution,F.time,fun t ht => ?_⟩
+  unfold Motion.support
+  rw [hxy ht]
+  exact F.repr t ht
+
+/-- When uniqueness removes the subsequence in §4.1, smooth compactness
+applies along the whole maximal time interval. -/
+theorem Solution.upgrade_of_c1 (G : Solution p g Z D X ν) (H : C1Limit p g D X L c)
+    (hn : 0 < n) (hp : -(n:ℝ)-1 < p)
     (hg : ChristoffelMinkowski.Paper.Smooth g) (hφ₀ : ∀ u, 0 < g u)
     (hZ : InitialHypersurface Z) (h₀ : ∀ u, 0 < Embedding.support Z u)
     (had : Admissible p g (Embedding.support Z)) :
     FullLimit D X (Embedding.support L) ∧ Limit p g D X L c ∧
       GeometricSubsequence p g D X L c := by
-  obtain ⟨φ,hφ,rfl⟩ := extend_weight hg
-  have hp' : -(n:ℝ)-1 < p := by linarith [Nat.cast_nonneg (α:=ℝ) n]
-  obtain ⟨E,Y,μ,s,z,a,r,_,F⟩ := existence hn hp' hφ hφ₀ hZ h₀ had
-  have he : E = D := (F.flow.infinite hp.le).trans (G.maximal.infinite hp.le).symm
-  subst E
-  obtain ⟨_,hxy,_⟩ := G.maximal.unique F.flow.domain F.flow.initial F.flow.flow
-  have P : Path hn p φ s Z D X ν z a r :=
-    ⟨G.maximal,F.solution,F.time,fun t ht => by
-      unfold Motion.support
-      rw [hxy ht]
-      exact F.repr t ht⟩
+  obtain ⟨φ,s,z,a,r,rfl,P⟩ := G.estimates hn hp hg hφ₀ hZ h₀ had
   have hfull := P.upgrade H
   obtain ⟨t,mt,ht,_⟩ := P.sequence strictMono_id
   obtain ⟨B,K,hB,hK,hbk⟩ := H.bodies
@@ -144,6 +168,16 @@ theorem Solution.upgrade (G : Solution p g Z D X ν) (H : C1Limit p g D X L c)
   · intro m
     rw [Metric.tendstoUniformlyOn_iff]
     exact fun ε hε => ht.eventually (Metric.tendstoUniformlyOn_iff.mp (hfull.2 m) ε hε)
+
+/-- The additional smooth convergence for p > n+1. -/
+theorem Solution.upgrade (G : Solution p g Z D X ν) (H : C1Limit p g D X L c)
+    (hn : 0 < n) (hp : (n:ℝ)+1 < p)
+    (hg : ChristoffelMinkowski.Paper.Smooth g) (hφ₀ : ∀ u, 0 < g u)
+    (hZ : InitialHypersurface Z) (h₀ : ∀ u, 0 < Embedding.support Z u)
+    (had : Admissible p g (Embedding.support Z)) :
+    FullLimit D X (Embedding.support L) ∧ Limit p g D X L c ∧
+      GeometricSubsequence p g D X L c := by
+  exact G.upgrade_of_c1 H hn (by linarith [Nat.cast_nonneg (α:=ℝ) n]) hg hφ₀ hZ h₀ had
 
 /-- Additional smooth convergence of the same solution to the limit
 in Theorem 1 for p > n+1. -/

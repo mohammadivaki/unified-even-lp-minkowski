@@ -115,4 +115,39 @@ theorem theorem_3_c1 (hn : 0 < n) (hp : 1 < p)
   have he := Entropy.constant_soliton (by omega : 0 < n) le_rfl hp hy hL.equation
   exact ⟨D,X,ν,L,c,G,hL,ContinuousMap.coe_injective (unit_of_constant hL.volume he)⟩
 
+/-- For −n−1 < p < 1 and constant datum, the classification of
+Brendle, Choi and Daskalopoulos removes the subsequence. The fixed
+coefficient determines the radius before volume normalization. -/
+theorem theorem_3_below_one_c1 (hn : 2 ≤ n) (hp : -(n:ℝ)-1 < p) (hp' : p < 1)
+    (hZ : InitialHypersurface Z) (h₀ : ∀ u, 0 < Embedding.support Z u)
+    (hm : (∫ u : Sphere n, (1 / Embedding.support Z u ^ (1-p)) • u.val ∂dω n) = 0) :
+    ∃ D X ν L c, Solution p (fun _ => 1) Z D X ν ∧
+      C1Limit p (fun _ => 1) D X L c ∧ Embedding.support L = 1 := by
+  have hn' : 0 < n := by omega
+  have hφ : Newton.Smooth (fun _ : Ambient n => (1:ℝ)) := fun _ => contDiffAt_const
+  have hc : Centered p (fun _ => 1) (Embedding.support Z) :=
+    (centered_iff continuous_const (fun _ => one_pos) (Embedding.support Z).continuous h₀).mpr
+      (by simpa only [one_mul] using hm)
+  have had : Admissible p (fun _ => 1) (Embedding.support Z) :=
+    Or.inr ⟨hc,Or.inr ⟨fun _ => rfl,hp'.ne⟩⟩
+  obtain ⟨s,z,F⟩ := start hn' hp hφ (fun _ => one_pos) hZ h₀ had
+  obtain ⟨D,X,ν,G,a,r,U,hX⟩ := start_motion F hφ hZ
+  obtain ⟨hmax,hfin,_⟩ := proposition_9_maximal hn' hφ (fun _ => one_pos)
+    (Nonextendible.of_maximalMotion G)
+  obtain ⟨l,R,hl,hh⟩ := F.bounds
+  have hid := identify F.started.evolution hp'.ne (initial_centered F hφ (fun _ => one_pos) had) hl hh
+  obtain ⟨B,K,c,hB,hK,hstat,hsm,hsol,_⟩ :=
+    WeakCluster.convergence_of_unique F.started.evolution
+      (by
+        rintro f j d ⟨x,rfl⟩ ⟨y,rfl⟩ hx hy _
+        exact Rigidity.soliton_unique hn hp hp' hx hy)
+      hl hh hid (fun c hc K H => WeakRegularity.regular (p:=p) hn' H.1 hc hφ
+        (fun _ => one_pos) H.2)
+  obtain ⟨L,J,Q,d,hL,hν,hv,he,_,hQ,hJ,ht,hc₁⟩ :=
+    WeakRescale.transfer F.started U G hX hB hK hstat.1 hsm hsol
+  have hconst := Rigidity.soliton_constant hn hp hp' (surface_support hL he.1) he
+  exact ⟨D,X,ν,L,d,⟨G,hfin,hmax,proposition_9 G F.started.evolution.contφ F.started.evolution.posφ⟩,
+    ⟨hL,hν,hv,he,⟨Q,J,hQ,hJ,ht⟩,WeakRescale.radial_convergence hn' hQ hJ ht,hc₁⟩,
+    ContinuousMap.coe_injective (unit_of_constant hv hconst)⟩
+
 end UnifiedFlow.Image

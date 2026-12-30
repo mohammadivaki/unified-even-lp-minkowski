@@ -36,7 +36,7 @@ private theorem rate_dilation {h : Profile n} (hv : 0 < V h) (p : ℝ) :
 
 /-- A positive continuous change of time, bounded below away from zero,
 is invertible on the entire real line after extension to negative time. -/
-private theorem make_clock {f : ℝ → ℝ} (hc : ContinuousOn f (Ici 0))
+theorem make_clock {f : ℝ → ℝ} (hc : ContinuousOn f (Ici 0))
     {m : ℝ} (hm : 0 < m) (hl : ∀ t, 0 ≤ t → m ≤ f t) :
     ∃ b : ℝ ≃o ℝ, b 0 = 0 ∧ ∀ t, 0 ≤ t → HasDerivAt b (f t) t := by
   let g (t : ℝ) := f (max 0 t)

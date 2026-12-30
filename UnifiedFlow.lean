@@ -86,6 +86,7 @@ public import UnifiedFlow.ImageVariation
 public import UnifiedFlow.ImageVariationDensity
 public import UnifiedFlow.ImageVariationScalar
 public import UnifiedFlow.ImageWeighted
+public import UnifiedFlow.IvakiGauss
 public import UnifiedFlow.Lemma6
 public import UnifiedFlow.Lemma7
 public import UnifiedFlow.Lemma7Claim

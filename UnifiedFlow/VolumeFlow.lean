@@ -54,8 +54,8 @@ private theorem scale_derivative {w : ℝ → ℝ} {v e d b : ℝ} (hb : 0 < b) 
   field_simp
   ring
 
-theorem dilation_derivative (F : RadiiFlow.Orbit.Evolution hn p φ z)
-    (H : (Model n hn).Bounds (z '' Ici 0)) (ht : 0 < t) :
+theorem dilation_derivative_of_pos (F : RadiiFlow.Orbit.Evolution hn p φ z)
+    (hv₀ : 0 < V (supp z t)) (ht : 0 < t) :
     HasDerivAt (fun s => dilation (supp z s)) (dilation (supp z t) *
       (RadiiFlow.eta φ (supp z t) (dens n z t) - Entropy.energy (dω n) φ p (supp z t)
         (dens n z t) / RadiiFlow.Orbit.volume (Model n hn) (z t))) t := by
@@ -68,10 +68,17 @@ theorem dilation_derivative (F : RadiiFlow.Orbit.Evolution hn p φ z)
     rw [← he s hs,mul_div_mul_left _ _ hd.ne']; rfl
   have hv : 0 < RadiiFlow.Orbit.volume (Model n hn) (z t) := by
     rw [← he t ht.le]
-    exact mul_pos hd (V_pos H (subset_closure ⟨t,ht.le,rfl⟩))
+    exact mul_pos hd hv₀
   have hg := scale_derivative (mul_pos hd (ball_pos n)) hd hv (volume_derivative F ht)
   rw [he' t ht.le] at hg
   exact hg.congr_of_eventuallyEq ((eventually_ge_nhds ht).mono fun s hs => (he' s hs).symm)
+
+theorem dilation_derivative (F : RadiiFlow.Orbit.Evolution hn p φ z)
+    (H : (Model n hn).Bounds (z '' Ici 0)) (ht : 0 < t) :
+    HasDerivAt (fun s => dilation (supp z s)) (dilation (supp z t) *
+      (RadiiFlow.eta φ (supp z t) (dens n z t) - Entropy.energy (dω n) φ p (supp z t)
+        (dens n z t) / RadiiFlow.Orbit.volume (Model n hn) (z t))) t :=
+  dilation_derivative_of_pos F (V_pos H (subset_closure ⟨t,ht.le,rfl⟩)) ht
 
 def scaledDensity (z : ℝ → Spherical.Space n) (t : ℝ) (u : Sphere n) :=
   dilation (supp z t) ^ n * dens n z t u
@@ -79,13 +86,13 @@ def scaledDensity (z : ℝ → Spherical.Space n) (t : ℝ) (u : Sphere n) :=
 def tilted (z : ℝ → Spherical.Space n) (t : ℝ) (u : Sphere n) :=
   dilation (supp z t) * supp z t u
 
-theorem multiplier_eq (F : RadiiFlow.Orbit.Evolution hn p φ z)
-    (H : (Model n hn).Bounds (z '' Ici 0)) (ht : 0 ≤ t) :
+theorem multiplier_eq_of_pos (F : RadiiFlow.Orbit.Evolution hn p φ z)
+    (hv₀ : 0 < V (supp z t)) (ht : 0 ≤ t) :
     Entropy.timeRate n p (dilation (supp z t)) *
         multiplier p φ (tilted z t) (scaledDensity z t) =
       Entropy.energy (dω n) φ p (supp z t) (dens n z t) /
         RadiiFlow.Orbit.volume (Model n hn) (z t) := by
-  have hv : 0 < V (supp z t) := V_pos H (subset_closure ⟨t,ht,rfl⟩)
+  have hv : 0 < V (supp z t) := hv₀
   have ha := dilation_pos hv
   have hh (u) : 0 < supp z t u := ((F.motion t ht).2 u).1
   have he : ((n:ℝ)+1) * V (supp z t) = RadiiFlow.Orbit.volume (Model n hn) (z t) :=
@@ -95,25 +102,40 @@ theorem multiplier_eq (F : RadiiFlow.Orbit.Evolution hn p φ z)
   rw [energy_scaled ha hh,← he,← dilation_pow hv,pow_succ]
   field_simp
 
+theorem multiplier_eq (F : RadiiFlow.Orbit.Evolution hn p φ z)
+    (H : (Model n hn).Bounds (z '' Ici 0)) (ht : 0 ≤ t) :
+    Entropy.timeRate n p (dilation (supp z t)) *
+        multiplier p φ (tilted z t) (scaledDensity z t) =
+      Entropy.energy (dω n) φ p (supp z t) (dens n z t) /
+        RadiiFlow.Orbit.volume (Model n hn) (z t) :=
+  multiplier_eq_of_pos F (V_pos H (subset_closure ⟨t,ht,rfl⟩)) ht
+
 /-- Volume-normalized equation before the change of time, p. 272. -/
-theorem tilted_derivative (F : RadiiFlow.Orbit.Evolution hn p φ z)
-    (H : (Model n hn).Bounds (z '' Ici 0)) (ht : 0 < t) (u : Sphere n) :
+theorem tilted_derivative_of_pos (F : RadiiFlow.Orbit.Evolution hn p φ z)
+    (hv₀ : 0 < V (supp z t)) (ht : 0 < t) (u : Sphere n) :
     HasDerivAt (fun s => tilted z s u) (Entropy.timeRate n p (dilation (supp z t)) *
       (RadiiFlow.speed p (φ u) (tilted z t u) (scaledDensity z t u) -
         tilted z t u * multiplier p φ (tilted z t) (scaledDensity z t))) t := by
-  have ha := dilation_pos (V_pos H (subset_closure ⟨t,ht.le,rfl⟩))
+  have ha := dilation_pos hv₀
   obtain ⟨hp,hs⟩ := (F.motion t ht.le).2 u
   have hd : HasDerivAt (fun r => supp z r u)
       (RadiiFlow.speed p (φ u) (supp z t u) (dens n z t u) -
         supp z t u * RadiiFlow.eta φ (supp z t) (dens n z t)) t :=
     hs.hasDerivAt (Ici_mem_nhds ht)
-  apply ((dilation_derivative F H ht).mul hd).congr_deriv
-  conv_rhs => rw [mul_sub,mul_left_comm _ (tilted z t u),multiplier_eq F H ht.le]
+  apply ((dilation_derivative_of_pos F hv₀ ht).mul hd).congr_deriv
+  conv_rhs => rw [mul_sub,mul_left_comm _ (tilted z t u),multiplier_eq_of_pos F hv₀ ht.le]
   have h₁ : Entropy.timeRate n p (dilation (supp z t)) *
       RadiiFlow.speed p (φ u) (tilted z t u) (scaledDensity z t u) =
     dilation (supp z t) * RadiiFlow.speed p (φ u) (supp z t u) (dens n z t u) :=
     Entropy.timeRate_speed ha hp n p (φ u) (dens n z t u)
   rw [h₁,tilted]
   ring
+
+theorem tilted_derivative (F : RadiiFlow.Orbit.Evolution hn p φ z)
+    (H : (Model n hn).Bounds (z '' Ici 0)) (ht : 0 < t) (u : Sphere n) :
+    HasDerivAt (fun s => tilted z s u) (Entropy.timeRate n p (dilation (supp z t)) *
+      (RadiiFlow.speed p (φ u) (tilted z t u) (scaledDensity z t u) -
+        tilted z t u * multiplier p φ (tilted z t) (scaledDensity z t))) t :=
+  tilted_derivative_of_pos F (V_pos H (subset_closure ⟨t,ht.le,rfl⟩)) ht u
 
 end UnifiedFlow

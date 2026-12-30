@@ -25,6 +25,28 @@ set_option synthInstance.maxHeartbeats 200000
 
 variable {g : Profile n}
 
+/-- The selected sequence in §4.1 converges smoothly to the same limit.
+The stationary equation and the constant both come from the curvature
+image argument, before the estimates of §4.2. -/
+theorem section_4_2_subsequence (hn : 0 < n) (hp : -(n:ℝ)-1 < p) (hp1 : p ≠ 1)
+    (hg : ChristoffelMinkowski.Paper.Smooth g) (hφ₀ : ∀ u, 0 < g u)
+    (hZ : InitialHypersurface Z) (h₀ : ∀ u, 0 < Embedding.support Z u)
+    (had : Admissible p g (Embedding.support Z)) :
+    ∃ D X ν t L c, Solution p g Z D X ν ∧ C1Subsequence p g D X t L c ∧
+      UnifiedFlow.SmoothLimit atTop
+        (fun i => Embedding.support (rescale (X (t i).val))) (Embedding.support L) ∧
+      Limit p g D X L c ∧ GeometricSubsequence p g D X L c ∧
+      (Symmetric (Embedding.support Z) → Symmetric g →
+        (∀ t ∈ D, Symmetric (Motion.support X t)) ∧ Symmetric (Embedding.support L)) := by
+  obtain ⟨φ,hφ,rfl⟩ := extend_weight hg
+  obtain ⟨D,X,ν,t,L,c,G,H,hs⟩ := section_8_1_c1 hn hp hp1 hφ hφ₀ hZ h₀ had
+  obtain ⟨ψ,s,z,a,r,_,F⟩ := G.estimates hn hp hg hφ₀ hZ h₀ had
+  have h := F.upgrade_along (q:=t) (L:=L) (w:=id) tendsto_id H.converges
+  obtain ⟨B,K,hB,hK,hbk⟩ := H.bodies
+  exact ⟨D,X,ν,t,L,c,G,H,h,⟨H.smooth,H.normal,H.volume,H.equation,t,H.strict,H.time,h⟩,
+    ⟨B,K,hB,hK,t,H.strict,H.time,hbk,Hausdorff.c1_of_hausdorff
+      (fun i => (hB (t i)).enclosed.smooth) hK.enclosed.smooth hbk⟩,hs⟩
+
 /-- Additional smooth convergence of the same solution to the limit
 in Theorem 1 for p > n+1. -/
 theorem theorem_1_smooth (hn : 2 ≤ n) (hp : (n:ℝ)+1 < p)
